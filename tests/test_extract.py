@@ -31,3 +31,34 @@ def test_extract_missing_file(tmp_path):
         match="File not found"
     ):
         extract_data(file_path)
+
+def test_extract_directory(tmp_path):
+    file_path = tmp_path 
+    with pytest.raises(
+        ValueError,
+        match =  "Path is not a file"):
+        extract_data(file_path)
+
+def test_extract_invalid_extension(tmp_path):
+    file_path = tmp_path / "test.txt"
+    file_path.write_text("test", encoding="utf-8")
+    with pytest.raises(
+        ValueError,
+        match = "Unsupported file format"):
+        extract_data(file_path)
+
+def test_extract_empty_file(tmp_path):
+    file_path = tmp_path / "empty.csv"
+    file_path.touch()
+    with pytest.raises(
+        ValueError,
+        match = "CSV file is empty"):
+        extract_data(file_path)
+
+def test_extract_no_records(tmp_path):
+    file_path = tmp_path / "no_records.csv"
+    file_path.write_text("test1,test2\n", encoding="utf-8")
+    with pytest.raises(
+        ValueError,
+        match = "CSV file contains no records"):
+        extract_data(file_path)
