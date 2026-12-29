@@ -63,3 +63,16 @@ def validate_data_types(df: pd.DataFrame) -> None:
         raise ValueError(
             f"Invalid data types in columns: {invalid_columns}"
         )
+
+def validate_rank(df: pd.DataFrame) -> None:
+    """Validate Rank completeness and uniqueness."""
+    if df["Rank"].duplicated().any():
+        raise ValueError(
+            "DQ001: Rank contains duplicate values"
+        )
+    
+    if df["Rank"].isna().any():
+        raise ValueError(
+            "DQ002: Rank contains missing values"
+        )
+

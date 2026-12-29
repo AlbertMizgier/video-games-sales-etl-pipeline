@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.validate import (validate_schema, validate_data_types, generate_quality_report)
+from src.validate import (validate_schema, validate_data_types, generate_quality_report, validate_rank)
 
 
 @pytest.fixture
@@ -96,3 +96,26 @@ def test_quality_report_unique_values(valid_df):
     assert report.loc["Name", "unique_count"] == 1
     
     assert report.loc["Name", "unique_pct"] == 50.0
+
+def test_validate_rank_valid(valid_df):
+    validate_rank(valid_df)
+
+def test_validate_rank_duplicates(valid_df):
+    valid_df["Rank"] = [1,1]
+
+    with pytest.raises(
+        ValueError,
+        match="DQ001: Rank contains duplicate values"
+    ):
+        validate_rank(valid_df)
+
+def test_validate_rank_missing(valid_df):
+    valid_df["Rank"] = pd.Series(
+    [1, pd.NA],
+    dtype="Int64"
+    )
+    with pytest.raises(
+    ValueError,
+    match="DQ002: Rank contains missing values"
+    ):
+        validate_rank(valid_df)
