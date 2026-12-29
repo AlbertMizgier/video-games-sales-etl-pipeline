@@ -50,3 +50,49 @@ def test_generate_quality_report(valid_df):
     assert report.loc["Rank", "null_count"] == 0
 
     assert report.loc["Rank", "unique_pct"] == 100.0
+
+def test_validate_data_types_valid(valid_df):
+    validate_data_types(valid_df)
+
+@pytest.mark.parametrize(
+    "column, invalid_type",
+    [
+        ("Global_Sales", str),
+        ("Rank", float),
+        ("NA_Sales", str),
+        ("EU_Sales", str),
+        ("JP_Sales", str),
+        ("Other_Sales", str),
+        ("Year", str),
+        ("Global_Sales", bool),
+    ]
+)
+def test_validate_data_types_invalid(
+    valid_df,
+    column,
+    invalid_type
+):
+    valid_df[column] = valid_df[column].astype(invalid_type)
+
+    with pytest.raises(
+        ValueError,
+        match=rf"Invalid data types in columns: \['{column}'\]"
+    ):
+        validate_data_types(valid_df)
+
+def test_quality_report_missing_values(valid_df):
+    valid_df.loc[0, "Publisher"] = None
+
+    report = generate_quality_report(valid_df)
+
+    assert report.loc["Publisher", "null_count"] == 1
+    
+    assert report.loc["Publisher", "unique_pct"] == 50.0
+
+def test_quality_report_unique_values(valid_df):
+    valid_df["Name"] = ["Game A", "Game A"]
+
+    report = generate_quality_report(valid_df)
+    assert report.loc["Name", "unique_count"] == 1
+    
+    assert report.loc["Name", "unique_pct"] == 50.0
